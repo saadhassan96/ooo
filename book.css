@@ -1,0 +1,123 @@
+@font-face{font-family:"IM Fell English";src:url(fonts/im-fell-english-latin-400-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"IM Fell English";font-style:italic;src:url(fonts/im-fell-english-latin-400-italic.woff2) format("woff2");font-display:swap}
+
+:root{
+  --desk:#DEDEDD; --paper:#F8F7F4; --ink:#26211F; --soft:#5C5652; --rule:#A8A29D; --red:#7A2A22;
+  --cloth:repeating-linear-gradient(0deg,rgba(255,255,255,.045) 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,rgba(0,0,0,.10) 0 1px,transparent 1px 3px),#2F3E45;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:"IM Fell English","EB Garamond",Georgia,serif}
+h1,h2{font-weight:400;line-height:1.1;margin:0}
+p,ol,figure{margin:0;padding:0}
+ol{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0 6px;cursor:pointer}
+a{color:inherit;font-style:italic;text-decoration-color:#9B9590;text-decoration-thickness:1px;text-underline-offset:5px}
+a:hover,button:hover{color:var(--red)}
+:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+[tabindex="-1"]:focus{outline:none}
+
+/* contents list */
+nav a{display:flex;align-items:baseline;gap:10px;font-style:normal;text-decoration:none}
+nav .dots{flex:1;border-bottom:2px dotted #A39D98;transform:translateY(-5px)}
+nav .pg{font-size:.76em;font-style:italic}
+nav .last,.note,figcaption{font-style:italic}
+
+/* photo, or the empty frame waiting for one */
+figure{display:flex;flex-direction:column}
+figure img{display:block;width:100%;object-fit:cover}
+.empty{display:flex;align-items:center;justify-content:center;padding:24px;text-align:center;font-style:italic;color:var(--soft);background:#ECEBE8;border:1px solid var(--rule)}
+figcaption{text-align:center}
+
+/* ---- plain page: no JavaScript, print, very short or zoomed-in screens ---- */
+#source{max-width:600px;margin:0 auto;padding:32px 24px 64px;font-size:20px;line-height:1.5}
+#source h1{font-size:38px}
+#source h2{font-size:34px;margin-bottom:16px}
+#source nav a{min-height:44px;align-items:center}
+#source nav{margin:14px 0 28px}
+#source #opening p,#source .text p{margin-bottom:16px}
+#source .chapter{margin-top:48px;padding-top:32px;border-top:1px solid #C9C5C1}
+#source .empty{aspect-ratio:4/5;max-height:80vh}
+#source figcaption{margin:8px 0 14px}
+
+/* ---- the book ---- */
+.booked{overflow:hidden;background:var(--desk);overscroll-behavior:none}
+.booked #source{display:none}
+#desk{position:fixed;inset:0;overflow:hidden;background:var(--desk)}
+#scroller{height:100%;overflow-y:auto;scrollbar-width:none;outline-offset:-4px}
+#scroller::-webkit-scrollbar{display:none}
+#stage{position:sticky;top:0;overflow:hidden}
+#book{position:absolute;transform-origin:0 0}
+.board,.block,.under{position:absolute}
+.board{background:var(--cloth);box-shadow:0 24px 38px -16px rgba(30,30,36,.5)}
+.board.r{left:0;border-radius:0 5px 5px 0}
+.board.l{right:100%;border-radius:5px 0 0 5px}
+.block{left:0;top:0;bottom:0;background:repeating-linear-gradient(90deg,#F1F0EC 0 1px,#C9C6C1 1px 2px)}
+.under{right:100%;top:0;bottom:0;width:100%;background:linear-gradient(270deg,#C9C6C1,#F1F0EC 24px)}
+.sheet{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
+.face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:
+  radial-gradient(circle at 81% 73%,rgba(90,84,78,.07) 0 4px,transparent 7px),
+  radial-gradient(circle at 17% 22%,rgba(90,84,78,.06) 0 3px,transparent 6px),
+  radial-gradient(ellipse at center,transparent 68%,rgba(96,92,88,.10)),var(--paper)}
+.face.back{transform:rotateY(180deg)}
+.face.blank{background:linear-gradient(270deg,#C9C6C1,#F1F0EC 24px)}
+.face::before{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(48,44,42,.26),rgba(48,44,42,.06) 7%,transparent 15%)}
+.face.back::before{background:linear-gradient(270deg,rgba(48,44,42,.26),rgba(48,44,42,.06) 7%,transparent 15%)}
+.shade{position:absolute;inset:0;background:#2B2725;opacity:0;pointer-events:none}
+.inkd,.face h1,.face h2,.face .note,.face nav,.face #opening,.face .opening,.face .text,.face figcaption,.folio{filter:url(#ink)}
+.folio{position:absolute;left:0;right:0;text-align:center}
+.face.cover{right:auto;background:var(--cloth);border-radius:0 5px 5px 0}
+.face.cover::before{inset:0 auto 0 24px;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.08))}
+.cover button{position:absolute;inset:0;width:100%;height:100%;padding:0 0 210px 26px;color:#EDEBE4}
+.controls{position:absolute;left:0;right:0;display:flex;justify-content:center;gap:28px;font-size:20px}
+.controls button{min-height:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* two pages open: laptop and tablet */
+.wide #book{left:50%;width:500px;height:650px;perspective:4600px;perspective-origin:0 46%}
+.wide .board,.wide .cover{top:-9px;bottom:-9px;width:511px}
+.wide .block{width:504px}
+.wide .under{display:none}
+.wide .cover{font-size:46px}
+.wide .controls{bottom:8px}
+.wide .folio{bottom:26px;font-size:18px}
+.wide .in{height:100%;padding:58px 54px 0 64px}
+.wide .back .in{padding:58px 66px 0 58px}
+.wide h1{font-size:40px;margin-bottom:4px}
+.wide .note{font-size:20px;line-height:1.4;margin-bottom:14px}
+.wide nav a{min-height:51px;font-size:25.5px;line-height:1.17}
+.wide nav .last{min-height:44px;margin-top:6px;padding-top:10px;font-size:20px}
+.wide .opening{font-size:22.5px;line-height:1.45;margin-right:-4px}
+.wide .opening p{margin-bottom:17px}
+.wide h2{font-size:40px;line-height:1.12;margin-bottom:24px}
+.wide .text{font-size:25px;line-height:1.5}
+.wide .text p+p{margin-top:16px}
+.wide figure{margin:4px -4px 0}
+.wide .empty,.wide figure img{height:500px;font-size:22px}
+.wide figcaption{margin-top:12px;font-size:20px}
+
+/* one page at a time: phone */
+.narrow #desk{touch-action:pinch-zoom}
+.narrow #scroller{overflow:hidden}
+.narrow #book{width:346px;perspective:1900px;perspective-origin:30% 46%}
+.narrow .board,.narrow .cover{top:-8px;bottom:-8px;width:354px}
+.narrow .board.l{border-radius:0;box-shadow:none}
+.narrow .block{width:349px}
+.narrow .cover{font-size:40px}
+.narrow .controls{bottom:max(4px,env(safe-area-inset-bottom))}
+.narrow .folio{bottom:14px;font-size:16px}
+.narrow .in{height:100%;padding:30px 22px 46px 28px}
+.narrow .in.toc{padding-bottom:16px}
+.narrow h1{font-size:36px;margin-bottom:3px}
+.narrow .note{font-size:18px;line-height:1.4;margin-bottom:10px}
+.narrow nav a{min-height:45px;gap:7px;font-size:20px;white-space:nowrap}
+.narrow nav .last{min-height:44px;font-size:18px}
+.narrow .opening{font-size:18.5px;line-height:1.42}
+.narrow .opening p{margin-bottom:13px}
+.narrow .chapter{height:100%;display:flex;flex-direction:column}
+.narrow h2{font-size:31px;margin-bottom:14px}
+.narrow figure{flex:1;min-height:0}
+.narrow .empty,.narrow figure img{flex:1;min-height:0;font-size:19px}
+.narrow figcaption{margin:6px 0 12px;min-height:22px;font-size:17px;line-height:22px}
+.narrow .text{font-size:21px;line-height:1.45}
+.narrow .text p+p{margin-top:10px}
