@@ -84,7 +84,7 @@
 
   function layout(force) {
     const m = force || measure();
-    if (m.mode !== mode) { if (mode !== 'flat') unbuild(); mode = m.mode; if (mode === 'flat') { geo = m; return; } build(); T = toTurn(place); }
+    if (m.mode !== mode) { if (mode !== 'flat') unbuild(); mode = m.mode; if (mode === 'flat') { geo = m; return; } build(); T = toTurn(place); arm(); }
     if (mode === 'flat') return;
     geo = m; const { w, h, z } = m;
     ui.stage.style.height = h + 'px';
@@ -160,7 +160,10 @@
   });
   window.addEventListener('popstate', (e) => { if (mode === 'flat') return; go((e.state && e.state.place) || fromHash() || 2); });
 
-  const halt = () => { clearTimeout(autoTimer); if (mode === 'wide') cancelAnimationFrame(frame); };
+  // the cover opens by itself once, unless the reader does something first
+  let touched = false;
+  function arm() { clearTimeout(autoTimer); if (!touched && place === 0) autoTimer = setTimeout(() => { if (mode !== 'flat' && T === 0) turn(1, 1500); }, 1100); }
+  const halt = () => { touched = true; clearTimeout(autoTimer); if (mode === 'wide') cancelAnimationFrame(frame); };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((k) => window.addEventListener(k, halt, { passive: true, capture: true }));
 
   window.addEventListener('keydown', (e) => {
@@ -212,5 +215,4 @@
   const back = history.state && history.state.place;
   place = fromHash() || back || 0; said = place;
   layout();
-  if (!place && mode !== 'flat') autoTimer = setTimeout(() => { if (mode !== 'flat' && T === 0) turn(1, 1500); }, 1100);
 })();
