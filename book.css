@@ -39,7 +39,8 @@ figcaption{text-align:center}
 
 /* ---- plain page: no JavaScript, print, very short or zoomed-in screens ---- */
 #source{max-width:600px;margin:0 auto;padding:32px 24px 64px;font-size:20px;line-height:1.5}
-#source h1{font-size:38px}
+#source h1{font-size:38px;margin-bottom:18px}
+#source #contents{margin-top:32px}
 #source h2{font-size:34px;margin-bottom:16px}
 #source nav a,#source nav li:not(:has(a)){padding:8px 0}
 #source nav{margin:14px 0 28px}

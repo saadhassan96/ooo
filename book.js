@@ -6,7 +6,7 @@
   'use strict';
   const TURN = 560; // pixels of scroll per page turn on a laptop
   const root = document.documentElement, source = document.getElementById('source');
-  const contents = document.getElementById('contents'), opening = document.getElementById('opening');
+  const contents = document.getElementById('contents'), opening = document.getElementById('opening'), name = document.getElementById('name');
   const chapters = [...source.querySelectorAll('.chapter')];
   const parts = [contents, opening, ...chapters], names = parts.map((p) => p.id);
   const figures = new Map(chapters.map((c) => [c, c.querySelector('figure')]));
@@ -46,7 +46,7 @@
   }
   function build() {
     parts.forEach((p) => { p.removeAttribute('id'); }); // so the browser never scrolls pages by itself
-    opening.classList.add('opening');
+    opening.classList.add('opening'); contents.prepend(name); // in the book the name heads the contents
     const toc = el('div', 'in toc', contents), intro = el('div', 'in', opening), folio = (i) => i * 2 + 3, list = [];
     if (mode === 'wide') {
       const photo = (i) => figures.get(chapters[i]) ? face('back', el('div', 'in', figures.get(chapters[i]))) : face('back'); // no photo: an empty page
@@ -77,7 +77,7 @@
   function unbuild() {
     cancelAnimationFrame(frame); clearTimeout(autoTimer);
     chapters.forEach((c) => { const f = figures.get(c); if (f) c.querySelector('h2').after(f); });
-    parts.forEach((p, i) => { p.id = names[i]; }); source.append(opening, contents, ...chapters);
+    parts.forEach((p, i) => { p.id = names[i]; }); source.append(name, opening, contents, ...chapters);
     opening.classList.remove('opening'); root.classList.remove('booked', 'wide', 'narrow');
     if (ui.desk) ui.desk.remove(); ui = {}; sheets = [];
   }
