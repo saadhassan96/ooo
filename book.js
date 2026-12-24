@@ -82,8 +82,24 @@
   }
   const figures = new Map(chapters.map((c) => [c, c.querySelector('figure')]));
 
+  // Phones can enlarge text on their own. Shrink a page's text until it fits,
+  // and if that takes too much, show the plain page, which has room for any size.
+  let bigText = 0;
+  function fit() {
+    let least = 1;
+    ui.book.querySelectorAll('.in').forEach((page) => {
+      const s = getComputedStyle(page), room = page.clientHeight - parseFloat(s.paddingTop) - parseFloat(s.paddingBottom), child = page.firstElementChild;
+      const lines = [...page.querySelectorAll('.dots')]; // every line keeps a few dots
+      const over = () => child.scrollHeight > room + 1 || child.scrollWidth > child.clientWidth + 1 || lines.some((d) => d.parentNode.clientWidth - d.offsetLeft < 20);
+      let k = 1; page.style.removeProperty('--k');
+      while (over() && k > 0.6) { k -= 0.02; page.style.setProperty('--k', k.toFixed(2)); }
+      least = Math.min(least, k);
+    });
+    return least;
+  }
+
   function layout(force) {
-    const m = force || measure();
+    const m = force || measure(); if (bigText === m.w) m.mode = 'flat';
     if (m.mode !== mode) { if (mode !== 'flat') unbuild(); mode = m.mode; if (mode === 'flat') { geo = m; return; } build(); T = toTurn(place); arm(); }
     if (mode === 'flat') return;
     geo = m; const { w, h, z } = m;
@@ -96,6 +112,7 @@
       ui.long.style.height = h + 'px'; ui.book.style.height = tall + 'px'; ui.book.style.left = Math.max(16, (w - 354 * z) / 2 + 4) + 'px';
       ui.book.style.top = 14 + Math.max(0, (h - 72 - tall * z) / 2) + 'px'; ui.book.style.transform = 'scale(' + z + ')';
     }
+    if (fit() < 0.7) { bigText = w; return layout(); }
     draw();
   }
 
@@ -215,4 +232,5 @@
   const back = history.state && history.state.place;
   place = fromHash() || back || 0; said = place;
   layout();
+  if (document.fonts) document.fonts.ready.then(() => { if (mode !== 'flat') layout(); });
 })();

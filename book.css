@@ -18,9 +18,11 @@ a:hover,button:hover{color:var(--red)}
 [tabindex="-1"]:focus{outline:none}
 
 /* contents list */
-nav a,nav li:not(:has(a)){display:flex;align-items:baseline;gap:10px;font-style:normal;text-decoration:none}
-nav .dots{flex:1;border-bottom:2px dotted #8A837D;transform:translateY(-5px)}
-nav .pg{font-size:.76em;font-style:italic}
+nav a,nav li:not(:has(a)){display:flex;align-items:flex-end;gap:7px;font-style:normal;text-decoration:none}
+/* the dots start after the last word, also when a title takes two lines */
+nav .t{position:relative;flex:1;min-width:0;overflow:hidden;text-wrap:balance}
+nav .dots{display:inline-block;width:100%;margin:0 calc(-100% - 8px) 0 8px;border-bottom:2px dotted #8A837D;transform:translateY(-.12em)}
+nav .pg{font-size:.76em;font-style:italic;line-height:1.5;white-space:nowrap}
 nav .last,.note,figcaption{font-style:italic}
 
 /* photo, or the empty frame waiting for one */
@@ -33,7 +35,7 @@ figcaption{text-align:center}
 #source{max-width:600px;margin:0 auto;padding:32px 24px 64px;font-size:20px;line-height:1.5}
 #source h1{font-size:38px}
 #source h2{font-size:34px;margin-bottom:16px}
-#source nav a,#source nav li:not(:has(a)){min-height:44px;align-items:center}
+#source nav a,#source nav li:not(:has(a)){padding:8px 0}
 #source nav{margin:14px 0 28px}
 #source #opening p,#source .text p{margin-bottom:16px}
 #source .chapter{margin-top:48px;padding-top:32px;border-top:1px solid #C9C5C1}
@@ -81,20 +83,20 @@ figcaption{text-align:center}
 .wide .cover{font-size:46px}
 .wide .controls{bottom:8px}
 .wide .folio{bottom:26px;font-size:18px}
-.wide .in{height:100%;padding:58px 54px 0 64px}
-.wide .back .in{padding:58px 66px 0 58px}
-.wide h1{font-size:40px;margin-bottom:4px}
-.wide .note{font-size:20px;line-height:1.4;margin-bottom:14px}
-.wide nav a,.wide nav li:not(:has(a)){min-height:51px;font-size:25.5px;line-height:1.17}
-.wide nav .last{min-height:44px;margin-top:6px;padding-top:10px;font-size:20px}
-.wide .opening{font-size:22.5px;line-height:1.45;margin-right:-4px}
+.wide .in{height:100%;padding:58px 54px 56px 64px}
+.wide .back .in{padding:58px 66px 24px 58px}
+.wide h1{font-size:calc(40px*var(--k,1));margin-bottom:4px}
+.wide .note{font-size:calc(20px*var(--k,1));line-height:1.4;margin-bottom:14px}
+.wide nav a,.wide nav li:not(:has(a)){padding:10.5px 0;font-size:calc(25.5px*var(--k,1));line-height:1.17}
+.wide nav .last{margin-top:4px;font-size:calc(20px*var(--k,1))}
+.wide .opening{font-size:calc(22.5px*var(--k,1));line-height:1.45;margin-right:-4px}
 .wide .opening p{margin-bottom:17px}
-.wide h2{font-size:40px;line-height:1.12;margin-bottom:24px}
-.wide .text{font-size:25px;line-height:1.5}
+.wide h2{font-size:calc(40px*var(--k,1));line-height:1.12;margin-bottom:24px}
+.wide .text{font-size:calc(25px*var(--k,1));line-height:1.5}
 .wide .text p+p{margin-top:16px}
 .wide figure{margin:4px -4px 0}
-.wide .empty,.wide figure img{height:500px;font-size:22px}
-.wide figcaption{margin-top:12px;font-size:20px}
+.wide .empty,.wide figure img{height:500px;font-size:calc(22px*var(--k,1))}
+.wide figcaption{margin-top:12px;font-size:calc(20px*var(--k,1))}
 
 /* one page at a time: phone */
 .narrow #desk{touch-action:pinch-zoom}
@@ -108,18 +110,16 @@ figcaption{text-align:center}
 .narrow .folio{bottom:14px;font-size:16px}
 .narrow .in{height:100%;padding:30px 22px 46px 28px}
 .narrow .in.toc{padding-bottom:16px}
-.narrow h1{font-size:36px;margin-bottom:3px}
-.narrow .note{font-size:18px;line-height:1.4;margin-bottom:10px}
-.narrow nav a,.narrow nav li:not(:has(a)){min-height:45px;gap:7px;font-size:20px;line-height:1.15}
-.narrow nav span:first-child{text-wrap:balance}
-.narrow nav .pg{white-space:nowrap}
-.narrow nav .last{min-height:44px;margin-top:4px;padding-top:12px;font-size:18px}
-.narrow .opening{font-size:18.5px;line-height:1.42}
+.narrow h1{font-size:calc(36px*var(--k,1));margin-bottom:3px}
+.narrow .note{font-size:calc(18px*var(--k,1));line-height:1.4;margin-bottom:10px}
+.narrow nav a,.narrow nav li:not(:has(a)){padding:10px 0;font-size:calc(20px*var(--k,1));line-height:1.15}
+.narrow nav .last{margin-top:2px;font-size:calc(18px*var(--k,1))}
+.narrow .opening{font-size:calc(18.5px*var(--k,1));line-height:1.42}
 .narrow .opening p{margin-bottom:13px}
 .narrow .chapter{height:100%;display:flex;flex-direction:column}
-.narrow h2{font-size:31px;margin-bottom:14px}
-.narrow figure{flex:1;min-height:0}
-.narrow .empty,.narrow figure img{flex:1;min-height:0;font-size:19px}
-.narrow figcaption{margin:6px 0 12px;min-height:22px;font-size:17px;line-height:22px}
-.narrow .text{font-size:21px;line-height:1.45}
+.narrow h2{font-size:calc(31px*var(--k,1));margin-bottom:14px}
+.narrow figure{flex:1;min-height:200px}
+.narrow .empty,.narrow figure img{flex:1;min-height:0;font-size:calc(19px*var(--k,1))}
+.narrow figcaption{margin:6px 0 12px;min-height:22px;font-size:calc(17px*var(--k,1));line-height:22px}
+.narrow .text{font-size:calc(21px*var(--k,1));line-height:1.45}
 .narrow .text p+p{margin-top:10px}
