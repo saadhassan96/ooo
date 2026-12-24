@@ -20,9 +20,11 @@
   let mode = 'flat', T = 0, END = 0, sheets = [], frame = 0, autoTimer = 0, place = 0, said = 0, geo = {}, ui = {};
 
   // "place" is where the reader is, whatever the screen:
-  // 0 cover, 1 contents, 2 opening, 3 and up the chapters
-  const toTurn = (k) => mode === 'wide' ? (k < 2 ? k : k - 1) : k;
-  const toPlace = (t) => mode === 'wide' ? (t < 2 ? t : t + 1) : t;
+  // 0 cover, 1 contents, 2 opening, 3 and up the chapters.
+  // A phone shows the opening first, then the contents.
+  const swap = (k) => k === 1 ? 2 : k === 2 ? 1 : k;
+  const toTurn = (k) => mode === 'wide' ? (k < 2 ? k : k - 1) : swap(k);
+  const toPlace = (t) => mode === 'wide' ? (t < 2 ? t : t + 1) : swap(t);
 
   function measure() {
     const w = root.clientWidth, h = window.innerHeight;
@@ -52,7 +54,7 @@
       list.push([cover(), face('back', toc)], [face('front', intro, 1), photos[0]]);
       chapters.forEach((_, i) => list.push([text(i), photos[i + 1] || face('back blank')]));
     } else {
-      list.push([cover()], [face('front', toc)], [face('front', intro, 1)]);
+      list.push([cover()], [face('front', intro, 1)], [face('front', toc)]);
       chapters.forEach((c, i) => list.push([face('front', el('div', 'in', c), folio(i))]));
       list.forEach((s) => s.push(face('back blank')));
     }
@@ -156,7 +158,7 @@
     const k = names.indexOf(a.getAttribute('href').slice(1)) + 1; if (!k) return;
     e.preventDefault(); try { history.pushState({ place: k }, '', a.getAttribute('href')); } catch (x) { /* opened from a file */ } go(k, true);
   });
-  window.addEventListener('popstate', (e) => { if (mode === 'flat') return; go((e.state && e.state.place) || fromHash() || 1); });
+  window.addEventListener('popstate', (e) => { if (mode === 'flat') return; go((e.state && e.state.place) || fromHash() || 2); });
 
   const halt = () => { clearTimeout(autoTimer); if (mode === 'wide') cancelAnimationFrame(frame); };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((k) => window.addEventListener(k, halt, { passive: true, capture: true }));
