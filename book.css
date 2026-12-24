@@ -18,7 +18,7 @@ a:hover,button:hover{color:var(--red)}
 [tabindex="-1"]:focus{outline:none}
 
 /* contents list */
-nav a{display:flex;align-items:baseline;gap:10px;font-style:normal;text-decoration:none}
+nav a,nav li:not(:has(a)){display:flex;align-items:baseline;gap:10px;font-style:normal;text-decoration:none}
 nav .dots{flex:1;border-bottom:2px dotted #8A837D;transform:translateY(-5px)}
 nav .pg{font-size:.76em;font-style:italic}
 nav .last,.note,figcaption{font-style:italic}
@@ -33,7 +33,7 @@ figcaption{text-align:center}
 #source{max-width:600px;margin:0 auto;padding:32px 24px 64px;font-size:20px;line-height:1.5}
 #source h1{font-size:38px}
 #source h2{font-size:34px;margin-bottom:16px}
-#source nav a{min-height:44px;align-items:center}
+#source nav a,#source nav li:not(:has(a)){min-height:44px;align-items:center}
 #source nav{margin:14px 0 28px}
 #source #opening p,#source .text p{margin-bottom:16px}
 #source .chapter{margin-top:48px;padding-top:32px;border-top:1px solid #C9C5C1}
@@ -85,7 +85,7 @@ figcaption{text-align:center}
 .wide .back .in{padding:58px 66px 0 58px}
 .wide h1{font-size:40px;margin-bottom:4px}
 .wide .note{font-size:20px;line-height:1.4;margin-bottom:14px}
-.wide nav a{min-height:51px;font-size:25.5px;line-height:1.17}
+.wide nav a,.wide nav li:not(:has(a)){min-height:51px;font-size:25.5px;line-height:1.17}
 .wide nav .last{min-height:44px;margin-top:6px;padding-top:10px;font-size:20px}
 .wide .opening{font-size:22.5px;line-height:1.45;margin-right:-4px}
 .wide .opening p{margin-bottom:17px}
@@ -110,7 +110,7 @@ figcaption{text-align:center}
 .narrow .in.toc{padding-bottom:16px}
 .narrow h1{font-size:36px;margin-bottom:3px}
 .narrow .note{font-size:18px;line-height:1.4;margin-bottom:10px}
-.narrow nav a{min-height:45px;gap:7px;font-size:20px;line-height:1.15}
+.narrow nav a,.narrow nav li:not(:has(a)){min-height:45px;gap:7px;font-size:20px;line-height:1.15}
 .narrow nav span:first-child{text-wrap:balance}
 .narrow nav .pg{white-space:nowrap}
 .narrow nav .last{min-height:44px;margin-top:4px;padding-top:12px;font-size:18px}

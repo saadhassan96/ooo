@@ -9,34 +9,35 @@ Plain HTML with no build step. Pushing to `main` publishes it with GitHub Pages.
 
 ## Write a chapter
 
-All the text is in `index.html`. Each chapter looks like this:
+All the text is in `index.html`. Chapters without a page yet are plain lines in
+the contents list, marked "tbd". To write one, for example Lahore:
 
-```html
-<article class="chapter" id="lahore" data-tbd>
-  <h2>Lahore, now and then</h2>
-  <figure>
-    <div class="empty">Photo archive in progress</div>
-    <figcaption>b. 1996</figcaption>
-  </figure>
-  <div class="text">
-    <p>TBD. I am still working on this part of the written archive.</p>
-  </div>
-</article>
-```
+1. Add its page just above the "Elsewhere" article, in the order of the contents:
 
-1. Write the text. One photo and about 40 words fit a phone page.
-2. Put the photo in `photos/` and swap the `empty` line for
-   `<img src="photos/lahore.jpg" alt="What the photo shows">`.
-   The frame is upright (about 4 by 5) and crops the edges.
-3. Delete `data-tbd`. The contents page then shows a page number instead of "tbd".
+   ```html
+   <article class="chapter" id="lahore">
+     <h2>Lahore then, and every now and then</h2>
+     <figure>
+       <img src="photos/lahore.jpg" alt="What the photo shows">
+       <figcaption>b. 1996</figcaption>
+     </figure>
+     <div class="text">
+       <p>The text. About 40 words fit a phone page.</p>
+     </div>
+   </article>
+   ```
 
-If you rename a chapter, change it in the contents list at the top too. The `id`
-is its link, for example https://saadh.info/ooo/#lahore.
+2. Put the photo in `photos/`. The frame is upright (about 4 by 5) and crops the
+   edges.
+3. In the contents list, make its line a link by wrapping what is inside `<li>` in
+   `<a href="#lahore">...</a>`. The "tbd" then turns into a page number.
+
+The `id` is the chapter's link, for example https://saadh.info/ooo/#lahore.
 
 Before adding a photo, make it about 1600 pixels tall and remove its location
 data. This repository is public, and old versions stay in its history.
 
-If you change `book.css` or `book.js`, raise the `?v=2` number after each name
+If you change `book.css` or `book.js`, raise the `?v=3` number after each name
 in `index.html`, so that browsers fetch the new version.
 
 ## Run locally
