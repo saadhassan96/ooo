@@ -25,6 +25,12 @@ nav .dots{display:inline-block;width:100%;margin:0 calc(-100% - 8px) 0 8px;borde
 nav .pg{font-size:.76em;font-style:italic;line-height:1.5;white-space:nowrap}
 nav .last,.note,figcaption{font-style:italic}
 
+/* links in Elsewhere, sorted by kind */
+dl{margin:0}
+dl div{display:flex;gap:.8em;margin-bottom:.3em}
+dt{flex:none;width:4.9em;color:var(--soft)}
+dd{margin:0}
+
 /* photo, or the empty frame waiting for one */
 figure{display:flex;flex-direction:column}
 figure img{display:block;width:100%;object-fit:cover}
