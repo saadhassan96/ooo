@@ -36,6 +36,9 @@ is its link, for example https://saadh.info/ooo/#lahore.
 Before adding a photo, make it about 1600 pixels tall and remove its location
 data. This repository is public, and old versions stay in its history.
 
+If you change `book.css` or `book.js`, raise the `?v=2` number after each name
+in `index.html`, so that browsers fetch the new version.
+
 ## Run locally
 
 ```
