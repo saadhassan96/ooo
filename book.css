@@ -40,12 +40,12 @@ figcaption{text-align:center}
 /* ---- plain page: no JavaScript, print, very short or zoomed-in screens ---- */
 #source{max-width:600px;margin:0 auto;padding:32px 24px 64px;font-size:20px;line-height:1.5}
 #source h1{font-size:38px;margin-bottom:18px}
-#source #contents{margin-top:32px}
+
 #source h2{font-size:34px;margin-bottom:16px}
 #source nav a,#source nav li:not(:has(a)){padding:8px 0}
 #source nav{margin:14px 0 28px}
 #source #opening p,#source .text p{margin-bottom:16px}
-#source .chapter{margin-top:48px;padding-top:32px;border-top:1px solid #C9C5C1}
+#source .chapter,#source #contents{margin-top:48px;padding-top:32px;border-top:1px solid #C9C5C1}
 #source .empty{aspect-ratio:4/5;max-height:80vh}
 #source figcaption{margin:8px 0 14px}
 
@@ -76,6 +76,7 @@ figcaption{text-align:center}
 .cover .inkd{display:block;filter:url(#ink)}
 /* inside the book the letters stay whole, with a little unevenness in the ink */
 .face h1,.face h2,.face .note,.face nav,.face .opening,.face .text{filter:url(#ink-light)}
+.face .opening h1{filter:none} /* its page already has it */
 .folio{position:absolute;left:0;right:0;text-align:center}
 .face.cover{right:auto;background:var(--cloth);border-radius:0 5px 5px 0}
 .face.cover::before{inset:0 auto 0 24px;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.08))}
@@ -93,10 +94,10 @@ figcaption{text-align:center}
 .wide .controls{bottom:8px}
 .wide .folio{bottom:26px;font-size:18px}
 .wide .in{height:100%;padding:58px 54px 56px 64px}
-.wide .back .in{padding:58px 66px 24px 58px}
-.wide h1{font-size:calc(40px*var(--k,1));margin-bottom:4px}
+.wide .back .in{padding:58px 66px 56px 58px}
+.wide h1{font-size:calc(40px*var(--k,1));margin-bottom:14px}
 .wide .note{font-size:calc(20px*var(--k,1));line-height:1.4;margin-bottom:14px}
-.wide nav a,.wide nav li:not(:has(a)){padding:10.5px 0;font-size:calc(25.5px*var(--k,1));line-height:1.17}
+.wide nav a,.wide nav li:not(:has(a)){padding:8px 0;font-size:calc(25.5px*var(--k,1));line-height:1.17}
 .wide nav .last{margin-top:4px;font-size:calc(20px*var(--k,1))}
 .wide .opening{font-size:calc(22.5px*var(--k,1));line-height:1.48;margin-right:-4px}
 .wide .opening p{margin-bottom:17px}
@@ -118,8 +119,7 @@ figcaption{text-align:center}
 .narrow .controls{bottom:max(4px,env(safe-area-inset-bottom))}
 .narrow .folio{bottom:14px;font-size:16px}
 .narrow .in{height:100%;padding:30px 22px 46px 28px}
-.narrow .in.toc{padding-bottom:16px}
-.narrow h1{font-size:calc(36px*var(--k,1));margin-bottom:3px}
+.narrow h1{font-size:calc(36px*var(--k,1));margin-bottom:9px}
 .narrow .note{font-size:calc(18px*var(--k,1));line-height:1.4;margin-bottom:10px}
 .narrow nav a,.narrow nav li:not(:has(a)){padding:10px 0;font-size:calc(20px*var(--k,1));line-height:1.15}
 .narrow nav .last{margin-top:2px;font-size:calc(18px*var(--k,1))}
@@ -132,3 +132,4 @@ figcaption{text-align:center}
 .narrow figcaption{margin:6px 0 12px;min-height:22px;font-size:calc(17px*var(--k,1));line-height:22px}
 .narrow .text{font-size:calc(21px*var(--k,1));line-height:1.45}
 .narrow .text p+p{margin-top:10px}
+.booked .toc h2{margin-bottom:4px}

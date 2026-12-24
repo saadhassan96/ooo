@@ -6,26 +6,25 @@
   'use strict';
   const TURN = 560; // pixels of scroll per page turn on a laptop
   const root = document.documentElement, source = document.getElementById('source');
-  const contents = document.getElementById('contents'), opening = document.getElementById('opening'), name = document.getElementById('name');
-  const chapters = [...source.querySelectorAll('.chapter')];
-  const parts = [contents, opening, ...chapters], names = parts.map((p) => p.id);
+  const contents = document.getElementById('contents'), opening = document.getElementById('opening'), elsewhere = document.getElementById('elsewhere');
+  const chapters = [...source.querySelectorAll('.chapter')].filter((c) => c !== elsewhere);
+  const parts = [opening, elsewhere, contents, ...chapters], names = parts.map((p) => p.id);
   const figures = new Map(chapters.map((c) => [c, c.querySelector('figure')]));
-  const title = (k) => k === 0 ? 'Cover' : k === 1 ? 'Contents' : k === 2 ? 'Opening' : chapters[k - 3].querySelector('h2').textContent;
+  const title = (k) => k === 0 ? 'Cover' : parts[k - 1].querySelector('h1, h2').textContent;
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => calmQuery.matches;
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
+  const folio = (i) => i * 2 + 6; // a chapter's photo is on the left page, its text on the right
   // page numbers in the contents, once a chapter is written (remove data-tbd)
-  chapters.forEach((c, i) => { const s = contents.querySelector('a[href="#' + c.id + '"] .pg'); if (s && !('tbd' in c.dataset)) s.textContent = i * 2 + 3; });
+  chapters.forEach((c, i) => { const s = contents.querySelector('a[href="#' + c.id + '"] .pg'); if (s && !('tbd' in c.dataset)) s.textContent = folio(i); });
 
   let mode = 'flat', T = 0, END = 0, sheets = [], frame = 0, autoTimer = 0, place = 0, said = 0, geo = {}, ui = {};
 
   // "place" is where the reader is, whatever the screen:
-  // 0 cover, 1 contents, 2 opening, 3 and up the chapters.
-  // A phone shows the opening first, then the contents.
-  const swap = (k) => k === 1 ? 2 : k === 2 ? 1 : k;
-  const toTurn = (k) => mode === 'wide' ? (k < 2 ? k : k - 1) : swap(k);
-  const toPlace = (t) => mode === 'wide' ? (t < 2 ? t : t + 1) : swap(t);
+  // 0 cover, 1 opening, 2 elsewhere, 3 contents, 4 and up the chapters.
+  const toTurn = (k) => mode === 'wide' ? (k < 2 ? k : k - 1) : k;
+  const toPlace = (t) => mode === 'wide' ? (t < 2 ? t : t + 1) : t;
 
   function measure() {
     const w = root.clientWidth, h = window.innerHeight;
@@ -46,16 +45,16 @@
   }
   function build() {
     parts.forEach((p) => { p.removeAttribute('id'); }); // so the browser never scrolls pages by itself
-    opening.classList.add('opening'); contents.prepend(name); // in the book the name heads the contents
-    const toc = el('div', 'in toc', contents), intro = el('div', 'in', opening), folio = (i) => i * 2 + 3, list = [];
+    opening.classList.add('opening');
+    const toc = el('div', 'in toc', contents), intro = el('div', 'in', opening), links = el('div', 'in', elsewhere), list = [];
     if (mode === 'wide') {
       const photo = (i) => figures.get(chapters[i]) ? face('back', el('div', 'in', figures.get(chapters[i]))) : face('back'); // no photo: an empty page
       const text = (i) => face('front', el('div', 'in', chapters[i]), folio(i));
       const photos = chapters.map((_, i) => photo(i));
-      list.push([cover(), face('back', toc)], [face('front', intro, 1), photos[0]]);
+      list.push([cover(), face('back', intro, 1)], [face('front', links, 2), face('back', toc, 3)], [face('front'), photos[0] || face('back blank')]);
       chapters.forEach((_, i) => list.push([text(i), photos[i + 1] || face('back blank')]));
     } else {
-      list.push([cover()], [face('front', intro, 1)], [face('front', toc)]);
+      list.push([cover()], [face('front', intro, 1)], [face('front', links, 2)], [face('front', toc, 3)]);
       chapters.forEach((c, i) => list.push([face('front', el('div', 'in', c), folio(i))]));
       list.forEach((s) => s.push(face('back blank')));
     }
@@ -64,7 +63,7 @@
     const button = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.onclick = fn; return b; };
     ui.left = el('div', 'board l'); ui.under = el('div', 'under');
     ui.book = el('div', '', el('div', 'board r'), ui.left, ui.under, el('div', 'block'), ...sheets.map((s) => s.node)); ui.book.id = 'book';
-    ui.controls = el('div', 'controls', button('back', () => turn(Math.round(T) - 1)), button('contents', () => go(1, true)), button('next', () => turn(Math.round(T) + 1)));
+    ui.controls = el('div', 'controls', button('back', () => turn(Math.round(T) - 1)), button('contents', () => go(3, true)), button('next', () => turn(Math.round(T) + 1)));
     ui.live = el('p', 'sr'); ui.live.setAttribute('aria-live', 'polite');
     ui.stage = el('div', '', ui.book, ui.controls); ui.stage.id = 'stage';
     ui.long = el('div', '', ui.stage);
@@ -77,7 +76,7 @@
   function unbuild() {
     cancelAnimationFrame(frame); clearTimeout(autoTimer);
     chapters.forEach((c) => { const f = figures.get(c); if (f) c.querySelector('h2').after(f); });
-    parts.forEach((p, i) => { p.id = names[i]; }); source.append(name, opening, contents, ...chapters);
+    parts.forEach((p, i) => { p.id = names[i]; }); source.append(...parts);
     opening.classList.remove('opening'); root.classList.remove('booked', 'wide', 'narrow');
     if (ui.desk) ui.desk.remove(); ui = {}; sheets = [];
   }
@@ -164,7 +163,7 @@
   }
   // the address follows the reader, so any chapter can be shared as a link
   function remember() {
-    const hash = place > 2 ? '#' + names[place - 1] : ''; if (location.hash === hash && history.state && history.state.place === place) return;
+    const hash = place > 1 ? '#' + names[place - 1] : ''; if (location.hash === hash && history.state && history.state.place === place) return;
     try { history.replaceState({ place }, '', location.pathname + location.search + hash); } catch (e) { /* opened from a file */ }
   }
   const fromHash = () => names.indexOf(decodeURIComponent(location.hash.slice(1))) + 1;
@@ -175,7 +174,7 @@
     const k = names.indexOf(a.getAttribute('href').slice(1)) + 1; if (!k) return;
     e.preventDefault(); try { history.pushState({ place: k }, '', a.getAttribute('href')); } catch (x) { /* opened from a file */ } go(k, true);
   });
-  window.addEventListener('popstate', (e) => { if (mode === 'flat') return; go((e.state && e.state.place) || fromHash() || 2); });
+  window.addEventListener('popstate', (e) => { if (mode === 'flat') return; go((e.state && e.state.place) || fromHash() || 1); });
 
   // the cover opens by itself once, unless the reader does something first
   let touched = false;
@@ -229,7 +228,7 @@
   window.addEventListener('afterprint', () => { printing = false; layout(); });
 
   // ---- open ----
-  const back = history.state && Math.max(2, history.state.place); // a reload never skips the opening
+  const back = history.state && history.state.place;
   place = fromHash() || back || 0; said = place;
   layout();
   if (document.fonts) document.fonts.ready.then(() => { if (mode !== 'flat') layout(); });

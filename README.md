@@ -12,7 +12,7 @@ Plain HTML with no build step. Pushing to `main` publishes it with GitHub Pages.
 All the text is in `index.html`. Chapters without a page yet are plain lines in
 the contents list, marked "tbd". To write one, for example Lahore:
 
-1. Add its page just above the "Elsewhere" article, in the order of the contents:
+1. Add its page after the contents section, in the order of the contents:
 
    ```html
    <article class="chapter" id="lahore">
@@ -39,7 +39,7 @@ The `id` is the chapter's link, for example https://saadh.info/ooo/#lahore.
 Before adding a photo, make it about 1600 pixels tall and remove its location
 data. This repository is public, and old versions stay in its history.
 
-If you change `book.css` or `book.js`, raise the `?v=9` number after each name
+If you change `book.css` or `book.js`, raise the `?v=10` number after each name
 in `index.html`, so that browsers fetch the new version.
 
 ## Run locally
