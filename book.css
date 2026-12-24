@@ -65,8 +65,6 @@ figcaption{text-align:center}
 .under{right:100%;top:0;bottom:0;width:100%;background:linear-gradient(270deg,#C9C6C1,#F1F0EC 24px)}
 .sheet{position:absolute;inset:0;transform-origin:0 50%;transform-style:preserve-3d}
 .face{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden;background:
-  radial-gradient(circle at 81% 73%,rgba(90,84,78,.07) 0 4px,transparent 7px),
-  radial-gradient(circle at 17% 22%,rgba(90,84,78,.06) 0 3px,transparent 6px),
   radial-gradient(ellipse at center,transparent 68%,rgba(96,92,88,.10)),var(--paper)}
 .face.back{transform:rotateY(180deg)}
 .face.blank{background:linear-gradient(270deg,#C9C6C1,#F1F0EC 24px)}
