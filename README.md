@@ -39,11 +39,10 @@ The `id` is the chapter's link, for example https://saadh.info/ooo/#lahore.
 Before adding a photo, make it about 1600 pixels tall and remove its location
 data. This repository is public, and old versions stay in its history.
 
-If you change `book.css` or `book.js`, raise the `?v=12` number after each name
+If you change `book.css` or `book.js`, raise the `?v=13` number after each name
 in `index.html`, so that browsers fetch the new version.
 
-The page sounds in `sounds/` were made for this site, so there is nothing to
-credit. Readers can turn them off with the speaker button.
+The page sounds in `sounds/` are Saad's own recordings of a book. Readers can turn them off with the speaker button.
 
 ## Run locally
 

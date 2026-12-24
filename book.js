@@ -230,14 +230,15 @@
 
   // ---- the sound of a page, soft and easy to turn off ----
   // Browsers only allow sound after a tap, click or key.
-  let audio = null, clips = [], files = [], muted = false, missed = 0, lastPlayed = 0;
+  let audio = null, clips = [], files = [], muted = false, missed = 0, lastPlayed = 0, lastClip = -1;
   try { muted = localStorage.getItem('ooo-sound') === 'off'; } catch (e) { /* storage is blocked */ }
-  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3].map((n) => fetch('sounds/leaf-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
+  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3, 4].map((n) => fetch('sounds/turn-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
   function rustle() {
     const now = performance.now(); if (muted || now - lastPlayed < 220) return;
     if (!audio || audio.state !== 'running' || !clips.length) { missed = now; return; }
     lastPlayed = now; const src = audio.createBufferSource(), vol = audio.createGain();
-    src.buffer = clips[Math.floor(Math.random() * clips.length)]; src.playbackRate.value = 0.94 + Math.random() * 0.1; vol.gain.value = 0.5;
+    let n = Math.floor(Math.random() * clips.length); if (n === lastClip && clips.length > 1) n = (n + 1) % clips.length; lastClip = n; // never the same one twice in a row
+    src.buffer = clips[n]; src.playbackRate.value = 1 + Math.random() * 0.08; vol.gain.value = 0.5;
     src.connect(vol).connect(audio.destination); src.start();
   }
   function unlock() {
