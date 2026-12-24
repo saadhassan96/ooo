@@ -232,12 +232,12 @@
   // Browsers only allow sound after a tap, click or key.
   let audio = null, clips = [], files = [], muted = false, missed = 0, lastPlayed = 0;
   try { muted = localStorage.getItem('ooo-sound') === 'off'; } catch (e) { /* storage is blocked */ }
-  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3].map((n) => fetch('sounds/page-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
+  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3].map((n) => fetch('sounds/leaf-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
   function rustle() {
     const now = performance.now(); if (muted || now - lastPlayed < 220) return;
     if (!audio || audio.state !== 'running' || !clips.length) { missed = now; return; }
     lastPlayed = now; const src = audio.createBufferSource(), vol = audio.createGain();
-    src.buffer = clips[Math.floor(Math.random() * clips.length)]; src.playbackRate.value = 0.9 + Math.random() * 0.16; vol.gain.value = 0.38;
+    src.buffer = clips[Math.floor(Math.random() * clips.length)]; src.playbackRate.value = 0.94 + Math.random() * 0.1; vol.gain.value = 0.5;
     src.connect(vol).connect(audio.destination); src.start();
   }
   function unlock() {
