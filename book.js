@@ -158,8 +158,8 @@
     sheets.forEach((s, i) => {
       const e = flip(i), front = e < 0.5 && (i === n || i === n + 1), back = e >= 0.5 && (i === n || (wide && i === n - 1));
       const air = i > 0 && e > 0.001 && e < 0.999 && !calm(); if (air) { bend(s, e); up = e; } else if (s.leaf) s.leaf.node.style.display = 'none';
-      if (s.e !== undefined && Math.abs(e - s.e) < 0.5 && ((s.e < 0.04 && e >= 0.04) || (s.e > 0.96 && e <= 0.96))) { rustle(); s.loud = true; }
-      else if (s.loud && (e < 0.03 || e > 0.97)) { s.loud = false; hush(); } // the page has landed
+      if (i && !moving && wide && s.e !== undefined && (s.e < 0.5) !== (e < 0.5)) rustle(0.15); // scrolled past upright: the page will turn
+      if (air && e > 0.04 && e < 0.96) s.up = true; else if (s.up && (e < 0.03 || e > 0.97)) { s.up = false; hush(); } // the page has landed
       s.e = e;
       const show = !air && (front || back), st = s.node.style;
       st.visibility = show ? 'visible' : 'hidden'; s.front.style.visibility = show && front ? 'visible' : 'hidden'; s.back.style.visibility = show && back ? 'visible' : 'hidden';
@@ -186,6 +186,7 @@
     if (calm()) { cancelAnimationFrame(frame); put(to); return end(); }
     // a jump of several pages lands beside the target, then turns one leaf
     put.from = Math.abs(to - T) > 1 ? to - Math.sign(to - T) : T;
+    if (Math.abs(to - T) > 0.5 && Math.min(to, to > T ? to - 1 : to) > 0) rustle(0, wide ? 0.13 : 0.04); // the cover (sheet 0) is silent
     // a tap turns the page at a steady pace, letting go of a swipe carries on from the finger
     const ease = ms ? (f) => 1 - Math.pow(1 - f, 3) : wide ? (f) => f : (f) => f * f * (3 - 2 * f);
     animate(to, ms || (wide ? 1100 : 850), put, end, ease);
@@ -229,26 +230,27 @@
   ['touchstart', 'pointerdown'].forEach((k) => window.addEventListener(k, () => { holding = true; }, { passive: true }));
   ['touchend', 'touchcancel', 'pointerup'].forEach((k) => window.addEventListener(k, () => { holding = false; if (mode === 'wide') settled(); }, { passive: true }));
 
-  // ---- the sound of a page, soft and easy to turn off ----
+  // ---- the sound of a page, off until the reader turns it on ----
   // Browsers only allow sound after a tap, click or key.
-  let audio = null, clips = [], files = [], muted = false, missed = 0, lastPlayed = 0, lastClip = -1, playing = null;
-  try { muted = localStorage.getItem('ooo-sound') === 'off'; } catch (e) { /* storage is blocked */ }
-  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3, 4].map((n) => fetch('sounds/flip-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
-  function rustle() {
+  let audio = null, clips = [], files = [], muted = true, missed = 0, lastPlayed = 0, lastClip = -1, playing = null;
+  try { muted = localStorage.getItem('ooo-sound') !== 'on'; } catch (e) { /* storage is blocked */ }
+  const load = () => { if (!files.length && /^http/.test(location.protocol)) files = [1, 2, 3, 4].map((n) => fetch('sounds/flip-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); };
+  if (!muted) later(load);
+  function rustle(skip = 0, wait = 0) { // seconds into the clip, seconds before it starts
     const now = performance.now(); if (muted || now - lastPlayed < 220) return;
     if (!audio || audio.state !== 'running' || !clips.length) { missed = now; return; }
     lastPlayed = now; const src = audio.createBufferSource(), vol = audio.createGain();
     let n = Math.floor(Math.random() * clips.length); if (n === lastClip && clips.length > 1) n = (n + 1) % clips.length; lastClip = n; // never the same one twice in a row
     src.buffer = clips[n]; src.playbackRate.value = 1 + Math.random() * 0.08; vol.gain.value = 0.5;
-    src.connect(vol).connect(audio.destination); src.start(); hush(); playing = { src, vol };
+    src.connect(vol).connect(audio.destination); hush(); src.start(audio.currentTime + wait, skip); playing = { src, vol, from: audio.currentTime + wait };
   }
   // the sound ends with the turn: a very short fade once the page lies flat
   function hush() {
-    missed = 0; if (!playing) return; const { src, vol } = playing, t = audio.currentTime; playing = null;
-    vol.gain.setValueAtTime(vol.gain.value, t); vol.gain.linearRampToValueAtTime(0, t + 0.09); src.stop(t + 0.1);
+    missed = 0; if (!playing) return; const { src, vol, from } = playing, t = Math.max(audio.currentTime, from + 0.25); playing = null;
+    vol.gain.setValueAtTime(0.5, t); vol.gain.linearRampToValueAtTime(0, t + 0.09); src.stop(t + 0.1);
   }
   function unlock() {
-    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || muted || !files.length) return;
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || muted) return; load(); if (!files.length) return;
     if (!audio) { audio = new AC(); files.forEach((f) => f.then((d) => d && audio.decodeAudioData(d, (c) => { clips.push(c); if (performance.now() - missed < 500) rustle(); }, () => {}))); }
     if (audio.state !== 'running') audio.resume().then(() => { if (performance.now() - missed < 500) rustle(); }).catch(() => {});
   }
@@ -286,7 +288,9 @@
   window.addEventListener('pointerup', (e) => {
     if (!drag || !e.isPrimary) return; const { by, from, time } = drag; drag = null;
     const quick = Math.abs(by) / Math.max(1, e.timeStamp - time) > 0.35 && Math.abs(by) > 24, on = moved && (quick || Math.abs(by) > geo.w * 0.22);
-    if (moved || T % 1) turn(from + (on ? Math.sign(by) : 0), 520);
+    const to = clamp(from + (on ? Math.sign(by) : 0), 0, END);
+    if (to !== from && Math.min(to, from) > 0 && !calm()) rustle(Math.abs(T - from) * 0.25); // only when the page really turns
+    if (moved || T % 1) turn(to, 520);
   });
   window.addEventListener('pointercancel', () => { if (drag) { const f = drag.from; drag = null; turn(f, 300); } });
   window.addEventListener('click', (e) => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
