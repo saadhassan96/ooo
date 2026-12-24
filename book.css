@@ -75,8 +75,7 @@ figcaption{text-align:center}
 .shade{position:absolute;inset:0;background:#2B2725;opacity:0;pointer-events:none}
 .cover .inkd{display:block;filter:url(#ink)}
 /* inside the book the letters stay whole, with a little unevenness in the ink */
-.face h1,.face h2,.face .note,.face nav,.face .opening,.face .text{filter:url(#ink-light)}
-.face .opening h1{filter:none} /* its page already has it */
+.face:not(.cover):not(.blank)::after{content:"";position:absolute;inset:0;background:url(ink.png) 0 0/384px;pointer-events:none}
 .folio{position:absolute;left:0;right:0;text-align:center}
 .face.cover{right:auto;background:var(--cloth);border-radius:0 5px 5px 0}
 .face.cover::before{inset:0 auto 0 24px;width:7px;background:linear-gradient(90deg,rgba(0,0,0,.32),rgba(255,255,255,.08))}
@@ -85,8 +84,21 @@ figcaption{text-align:center}
 .controls button{min-height:44px}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
+/* a sheet in the air, cut into strips that follow a curve */
+.leaf{display:none;position:absolute;inset:0;z-index:200;transform-style:preserve-3d;pointer-events:none}
+.strip{position:absolute;left:0;top:0;bottom:0;transform-origin:0 50%;transform-style:preserve-3d;will-change:transform}
+.half{position:absolute;inset:0;overflow:hidden;-webkit-backface-visibility:hidden;backface-visibility:hidden}
+.half.over{transform:rotateY(180deg)}
+.half .face{inset:0 auto 0 0;transform:none;-webkit-backface-visibility:visible;backface-visibility:visible}
+.dark{position:absolute;inset:0;will-change:transform}
+.fall{position:absolute;top:0;bottom:0;width:100%;z-index:150;opacity:0;pointer-events:none}
+.fall.r{left:0;background:linear-gradient(90deg,rgba(38,32,28,.34),rgba(38,32,28,.10) 55%,transparent)}
+.fall.l{right:100%;background:linear-gradient(270deg,rgba(38,32,28,.34),rgba(38,32,28,.10) 55%,transparent)}
+.sound{display:flex;align-items:center;color:var(--soft)}
+.sound[aria-pressed="true"] .off,.sound[aria-pressed="false"] .on{display:none}
+
 /* two pages open: laptop and tablet */
-.wide #book{left:50%;width:500px;height:650px;perspective:4600px;perspective-origin:0 46%}
+.wide #book{left:50%;width:500px;height:650px;perspective:3000px;perspective-origin:0 46%}
 .wide .board,.wide .cover{top:-9px;bottom:-9px;width:511px}
 .wide .block{width:504px}
 .wide .under{display:none}
@@ -133,3 +145,4 @@ figcaption{text-align:center}
 .narrow .text{font-size:calc(21px*var(--k,1));line-height:1.45}
 .narrow .text p+p{margin-top:10px}
 .booked .toc h2{margin-bottom:4px}
+.narrow .controls{gap:20px}

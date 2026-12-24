@@ -62,8 +62,8 @@
     sheets = list.map(([front, back]) => ({ node: el('div', 'sheet', front, back), front, back, shades: [front, back].map((f) => f.querySelector('.shade')) }));
     const button = (label, fn) => { const b = el('button', '', label); b.type = 'button'; b.onclick = fn; return b; };
     ui.left = el('div', 'board l'); ui.under = el('div', 'under');
-    ui.book = el('div', '', el('div', 'board r'), ui.left, ui.under, el('div', 'block'), ...sheets.map((s) => s.node)); ui.book.id = 'book';
-    ui.controls = el('div', 'controls', button('back', () => turn(Math.round(T) - 1)), button('contents', () => go(3, true)), button('next', () => turn(Math.round(T) + 1)));
+    ui.book = el('div', '', el('div', 'board r'), ui.left, ui.under, el('div', 'block'), ...sheets.map((s) => s.node), ui.fallR = el('div', 'fall r'), ui.fallL = el('div', 'fall l')); ui.book.id = 'book';
+    ui.controls = el('div', 'controls', button('back', () => turn(Math.round(T) - 1)), button('contents', () => go(3, true)), button('next', () => turn(Math.round(T) + 1)), soundButton());
     ui.live = el('p', 'sr'); ui.live.setAttribute('aria-live', 'polite');
     ui.stage = el('div', '', ui.book, ui.controls); ui.stage.id = 'stage';
     ui.long = el('div', '', ui.stage);
@@ -97,6 +97,38 @@
     return least;
   }
 
+  // ---- a sheet of paper bends as it turns ----
+  // While it is in the air, the sheet is shown as narrow strips that follow a curve.
+  const smooth = (x) => { const v = clamp(x, 0, 1); return v * v * (3 - 2 * v); };
+  function leafOf(s) {
+    if (s.leaf) return s.leaf;
+    const W = ui.book.clientWidth, count = mode === 'wide' ? 16 : 12, sw = W / count, strips = [];
+    const half = (page, cls, left) => {
+      const copy = page.cloneNode(true), dark = el('div', 'dark'), h = el('div', cls, copy, dark);
+      copy.removeAttribute('style'); copy.style.width = W + 'px'; copy.style.left = left + 'px'; return [h, dark];
+    };
+    for (let k = 0; k < count; k++) {
+      const [f, fd] = half(s.front, 'half', -k * sw), [b, bd] = half(s.back, 'half over', -(W - (k + 1) * sw - 1));
+      const n = el('div', 'strip', f, b); n.style.width = sw + 1 + 'px'; strips.push({ n, fd, bd });
+    }
+    const node = el('div', 'leaf', ...strips.map((x) => x.n)); node.inert = true; node.setAttribute('aria-hidden', 'true'); ui.book.append(node);
+    return (s.leaf = { node, strips, sw });
+  }
+  function bend(s, e) {
+    const { node, strips, sw } = leafOf(s), lead = 0.5; let x = 0, z = 0;
+    const angle = (u) => Math.PI * smooth(e * (1 + lead) - lead * (1 - u)); // the outer edge leads
+    const tone = (v) => 'rgba(43,39,37,' + v.toFixed(3) + ')', front = (u) => tone(0.34 * (1 - Math.max(0, Math.cos(angle(u))))), over = (u) => tone(0.2 * (1 - Math.max(0, -Math.cos(angle(u)))));
+    node.style.display = 'block';
+    strips.forEach((p, k) => {
+      const a = angle((k + 0.5) / strips.length), u0 = k / strips.length, u1 = (k + 1) / strips.length;
+      p.n.style.transform = 'translate3d(' + x.toFixed(2) + 'px,0,' + z.toFixed(2) + 'px) rotateY(' + -a.toFixed(4) + 'rad)';
+      p.fd.style.background = 'linear-gradient(90deg,' + front(u0) + ',' + front(u1) + ')'; p.bd.style.background = 'linear-gradient(270deg,' + over(u0) + ',' + over(u1) + ')';
+      x += Math.cos(a) * sw; z += Math.sin(a) * sw;
+    });
+  }
+  const dropLeaves = () => sheets.forEach((s) => { if (s.leaf) { s.leaf.node.remove(); s.leaf = null; } });
+  const later = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+
   function layout(force) {
     const m = force || measure(); if (bigText === m.w) m.mode = 'flat';
     if (m.mode !== mode) { if (mode !== 'flat') unbuild(); mode = m.mode; if (mode === 'flat') { geo = m; return; } build(); T = toTurn(place); arm(); }
@@ -111,8 +143,8 @@
       ui.long.style.height = h + 'px'; ui.book.style.height = tall + 'px'; ui.book.style.left = Math.max(16, (w - 354 * z) / 2 + 4) + 'px';
       ui.book.style.top = 14 + Math.max(0, (h - 72 - tall * z) / 2) + 'px'; ui.book.style.transform = 'scale(' + z + ')';
     }
-    if (fit() < 0.7) { bigText = w; return layout(); }
-    draw();
+    dropLeaves(); if (fit() < 0.7) { bigText = w; return layout(); }
+    draw(); if (!calm()) later(() => { if (mode !== 'flat') sheets.forEach((s, i) => { if (i && i < END) leafOf(s); }); });
   }
 
   // ---- drawing one moment of the book ----
@@ -122,22 +154,28 @@
       if (i >= END) return 0; if (!wide) return clamp(T - i, 0, 1);
       const f = clamp((T - i - 0.12) / 0.76, 0, 1), e = f * f * (3 - 2 * f); return calm() ? Math.round(e) : e;
     };
+    let up = 0; // how far the sheet in the air has turned
     sheets.forEach((s, i) => {
       const e = flip(i), front = e < 0.5 && (i === n || i === n + 1), back = e >= 0.5 && (i === n || (wide && i === n - 1));
-      const show = front || back, st = s.node.style;
-      st.visibility = show ? 'visible' : 'hidden'; s.front.style.visibility = front ? 'visible' : 'hidden'; s.back.style.visibility = back ? 'visible' : 'hidden';
+      const air = i > 0 && e > 0.001 && e < 0.999 && !calm(); if (air) { bend(s, e); up = e; } else if (s.leaf) s.leaf.node.style.display = 'none';
+      if (s.e !== undefined && Math.abs(e - s.e) < 0.5 && ((s.e < 0.08 && e >= 0.08) || (s.e > 0.92 && e <= 0.92))) rustle();
+      s.e = e;
+      const show = !air && (front || back), st = s.node.style;
+      st.visibility = show ? 'visible' : 'hidden'; s.front.style.visibility = show && front ? 'visible' : 'hidden'; s.back.style.visibility = show && back ? 'visible' : 'hidden';
       if (!show) return;
       st.transform = 'rotateY(' + -180 * e + 'deg)'; st.zIndex = e < 0.5 ? 40 - i : 40 + i;
       const dark = Math.sin(e * Math.PI) * 0.22; s.shades.forEach((x) => { x.style.opacity = dark; });
     });
+    ui.fallR.style.opacity = up && (1 - up) * Math.min(1, up * 4); ui.fallL.style.opacity = up && up * Math.min(1, (1 - up) * 4);
     ui.left.style.visibility = flip(0) >= 0.5 ? 'visible' : 'hidden'; ui.under.style.visibility = T >= 1 ? 'visible' : 'hidden';
     if (wide) ui.book.style.transform = 'scale(' + geo.z + ') translateX(' + -250 * (1 - flip(0)) + 'px)';
   }
 
   // ---- moving ----
-  function animate(to, ms, step, done) {
-    cancelAnimationFrame(frame); const t0 = performance.now(), from = step.from;
-    const run = (t) => { const f = clamp((t - t0) / ms, 0, 1); step(f < 1 ? from + (to - from) * (1 - Math.pow(1 - f, 3)) : to); if (f < 1) frame = requestAnimationFrame(run); else if (done) done(); };
+  let moving = false;
+  function animate(to, ms, step, done, ease) {
+    cancelAnimationFrame(frame); moving = true; const t0 = performance.now(), from = step.from;
+    const run = (t) => { const f = clamp((t - t0) / ms, 0, 1); step(f < 1 ? from + (to - from) * ease(f) : to); if (f < 1) frame = requestAnimationFrame(run); else { moving = false; if (done) done(); } };
     frame = requestAnimationFrame(run);
   }
   function turn(to, ms, done) {
@@ -147,7 +185,9 @@
     if (calm()) { cancelAnimationFrame(frame); put(to); return end(); }
     // a jump of several pages lands beside the target, then turns one leaf
     put.from = Math.abs(to - T) > 1 ? to - Math.sign(to - T) : T;
-    animate(to, ms || (wide ? 900 : 700), put, end);
+    // a tap turns the page at a steady pace, letting go of a swipe carries on from the finger
+    const ease = ms ? (f) => 1 - Math.pow(1 - f, 3) : wide ? (f) => f : (f) => f * f * (3 - 2 * f);
+    animate(to, ms || (wide ? 1100 : 850), put, end, ease);
   }
   function go(k, focus) {
     turn(toTurn(k), 0, () => { if (!focus || mode === 'flat') return; place = k; remember(); const p = parts[k - 1], h = p && (p.querySelector('h1, h2') || p); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } });
@@ -156,7 +196,9 @@
   function settled(now) {
     clearTimeout(settleTimer);
     settleTimer = setTimeout(() => {
-      if (mode === 'flat' || Math.abs(T - Math.round(T)) > 0.15) return;
+      if (mode === 'flat') return;
+      if (mode === 'wide' && !moving && !holding && Math.abs(T - Math.round(T)) > 0.02) return turn(Math.round(T), 450); // no page stays in the air
+      if (Math.abs(T - Math.round(T)) > 0.15) return;
       const k = toPlace(Math.round(T)); if (toTurn(place) !== Math.round(T)) place = k;
       if (said !== k) { said = k; ui.live.textContent = title(k); } remember();
     }, now ? 0 : 200);
@@ -179,8 +221,38 @@
   // the cover opens by itself once, unless the reader does something first
   let touched = false;
   function arm() { clearTimeout(autoTimer); if (!touched && place === 0) autoTimer = setTimeout(() => { if (mode !== 'flat' && T === 0) turn(1, 1500); }, 1100); }
-  const halt = () => { touched = true; clearTimeout(autoTimer); if (mode === 'wide') cancelAnimationFrame(frame); };
+  const halt = () => { touched = true; clearTimeout(autoTimer); if (mode === 'wide') { cancelAnimationFrame(frame); moving = false; } };
   ['wheel', 'touchstart', 'pointerdown', 'keydown'].forEach((k) => window.addEventListener(k, halt, { passive: true, capture: true }));
+
+  let holding = false;
+  ['touchstart', 'pointerdown'].forEach((k) => window.addEventListener(k, () => { holding = true; }, { passive: true }));
+  ['touchend', 'touchcancel', 'pointerup'].forEach((k) => window.addEventListener(k, () => { holding = false; if (mode === 'wide') settled(); }, { passive: true }));
+
+  // ---- the sound of a page, soft and easy to turn off ----
+  // Browsers only allow sound after a tap, click or key.
+  let audio = null, clips = [], files = [], muted = false, missed = 0, lastPlayed = 0;
+  try { muted = localStorage.getItem('ooo-sound') === 'off'; } catch (e) { /* storage is blocked */ }
+  if (/^http/.test(location.protocol)) later(() => { files = [1, 2, 3].map((n) => fetch('sounds/page-' + n + '.mp3').then((r) => r.arrayBuffer()).catch(() => null)); });
+  function rustle() {
+    const now = performance.now(); if (muted || now - lastPlayed < 220) return;
+    if (!audio || audio.state !== 'running' || !clips.length) { missed = now; return; }
+    lastPlayed = now; const src = audio.createBufferSource(), vol = audio.createGain();
+    src.buffer = clips[Math.floor(Math.random() * clips.length)]; src.playbackRate.value = 0.9 + Math.random() * 0.16; vol.gain.value = 0.38;
+    src.connect(vol).connect(audio.destination); src.start();
+  }
+  function unlock() {
+    const AC = window.AudioContext || window.webkitAudioContext; if (!AC || muted || !files.length) return;
+    if (!audio) { audio = new AC(); files.forEach((f) => f.then((d) => d && audio.decodeAudioData(d, (c) => { clips.push(c); if (performance.now() - missed < 500) rustle(); }, () => {}))); }
+    if (audio.state !== 'running') audio.resume().then(() => { if (performance.now() - missed < 500) rustle(); }).catch(() => {});
+  }
+  ['pointerup', 'touchend', 'click', 'keydown'].forEach((k) => window.addEventListener(k, unlock, { passive: true, capture: true }));
+  function soundButton() {
+    const b = el('button', 'sound'); b.type = 'button'; b.setAttribute('aria-label', 'Page sound');
+    b.innerHTML = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="on" d="M15.500 9.200c1.500 1.600 1.500 4 0 5.600M18 6.800c2.900 2.900 2.900 7.500 0 10.400"/><path class="off" d="M16 9.700l4.600 4.600M20.600 9.700L16 14.300"/></svg>';
+    const show = () => b.setAttribute('aria-pressed', String(!muted)); show();
+    b.onclick = () => { muted = !muted; try { localStorage.setItem('ooo-sound', muted ? 'off' : 'on'); } catch (e) { /* storage is blocked */ } show(); if (!muted) { unlock(); rustle(); } };
+    return b;
+  }
 
   window.addEventListener('keydown', (e) => {
     if (mode === 'flat' || e.altKey || e.ctrlKey || e.metaKey) return;
