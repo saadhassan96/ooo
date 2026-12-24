@@ -28,6 +28,5 @@ The MIT License above covers the code (HTML, CSS, and JavaScript). The written
 content and photos (index.html text, photos/) are Copyright (c) 2026 Saad
 Hassan, all rights reserved.
 
-The typefaces in fonts/ are under the SIL Open Font License: EB Garamond by
-Georg Duffner and Octavio Pardo, and IM Fell English by Igino Marini. See the
-OFL files in fonts/.
+The IM Fell English typeface (fonts/) is by Igino Marini, under the SIL Open
+Font License. See fonts/OFL.txt.

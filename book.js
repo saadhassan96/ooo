@@ -9,6 +9,7 @@
   const contents = document.getElementById('contents'), opening = document.getElementById('opening');
   const chapters = [...source.querySelectorAll('.chapter')];
   const parts = [contents, opening, ...chapters], names = parts.map((p) => p.id);
+  const figures = new Map(chapters.map((c) => [c, c.querySelector('figure')]));
   const title = (k) => k === 0 ? 'Cover' : k === 1 ? 'Contents' : k === 2 ? 'Opening' : chapters[k - 3].querySelector('h2').textContent;
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)'), calm = () => calmQuery.matches;
   const el = (tag, cls, ...kids) => { const n = document.createElement(tag); if (cls) n.className = cls; n.append(...kids); return n; };
@@ -48,7 +49,7 @@
     opening.classList.add('opening');
     const toc = el('div', 'in toc', contents), intro = el('div', 'in', opening), folio = (i) => i * 2 + 3, list = [];
     if (mode === 'wide') {
-      const photo = (i) => chapters[i] ? face('back', el('div', 'in', chapters[i].querySelector('figure'))) : face('back blank');
+      const photo = (i) => figures.get(chapters[i]) ? face('back', el('div', 'in', figures.get(chapters[i]))) : face('back'); // no photo: an empty page
       const text = (i) => face('front', el('div', 'in', chapters[i]), folio(i));
       const photos = chapters.map((_, i) => photo(i));
       list.push([cover(), face('back', toc)], [face('front', intro, 1), photos[0]]);
@@ -75,12 +76,11 @@
   }
   function unbuild() {
     cancelAnimationFrame(frame); clearTimeout(autoTimer);
-    chapters.forEach((c) => { const f = c.querySelector('figure') || figures.get(c); c.querySelector('h2').after(f); });
-    parts.forEach((p, i) => { p.id = names[i]; source.append(p); });
+    chapters.forEach((c) => { const f = figures.get(c); if (f) c.querySelector('h2').after(f); });
+    parts.forEach((p, i) => { p.id = names[i]; }); source.append(opening, contents, ...chapters);
     opening.classList.remove('opening'); root.classList.remove('booked', 'wide', 'narrow');
     if (ui.desk) ui.desk.remove(); ui = {}; sheets = [];
   }
-  const figures = new Map(chapters.map((c) => [c, c.querySelector('figure')]));
 
   // Phones can enlarge text on their own. Shrink a page's text until it fits,
   // and if that takes too much, show the plain page, which has room for any size.
@@ -229,7 +229,7 @@
   window.addEventListener('afterprint', () => { printing = false; layout(); });
 
   // ---- open ----
-  const back = history.state && history.state.place;
+  const back = history.state && Math.max(2, history.state.place); // a reload never skips the opening
   place = fromHash() || back || 0; said = place;
   layout();
   if (document.fonts) document.fonts.ready.then(() => { if (mode !== 'flat') layout(); });
